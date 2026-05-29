@@ -1,0 +1,79 @@
+# ─────────────────────────────────────────────────────────────
+# 02-configmap-app-config.yaml
+#
+# Configuração principal do RHDH.
+# Todos os valores sensíveis são lidos de variáveis de ambiente
+# que o Operator injeta a partir do Secret 01-secret.yaml.
+#
+# Aplicar: oc apply -f openshift/02-configmap-app-config.yaml -n rhdh-demo
+# ─────────────────────────────────────────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rhdh-app-config
+  namespace: rhdh-demo
+  labels:
+    app.kubernetes.io/part-of: rhdh-demo
+data:
+  app-config.yaml: |
+    app:
+      title: Red Hat Developer Hub - Demo v1
+      baseUrl: https://${RHDH_HOST}
+
+    backend:
+      baseUrl: https://${RHDH_HOST}
+      cors:
+        origin: https://${RHDH_HOST}
+      auth:
+        externalAccess:
+          - type: legacy
+            options:
+              secret: ${BACKEND_SECRET}
+              subject: legacy-default-config
+
+    # ── Autenticação (Microsoft Entra ID) ──────────────────
+    auth:
+      environment: production
+      providers:
+        microsoft:
+          production:
+            clientId: ${AZURE_CLIENT_ID}
+            clientSecret: ${AZURE_CLIENT_SECRET}
+            tenantId: ${AZURE_TENANT_ID}
+            signInPage: microsoft
+
+    # ── Integração Azure DevOps ────────────────────────────
+    integrations:
+      azure:
+        - host: dev.azure.com
+          credentials:
+            - personalAccessToken: ${AZURE_DEVOPS_PAT}
+
+    # ── Catálogo ───────────────────────────────────────────
+    catalog:
+      rules:
+        - allow: [Component, System, API, Resource, Location, Template, Group, User]
+
+      locations:
+        # Repositório de templates Golden Path (no Azure DevOps)
+        - type: url
+          target: https://dev.azure.com/${AZURE_DEVOPS_ORG}/${AZURE_DEVOPS_PROJECT}/_git/rhdh-templates?path=/all-templates.yaml&version=GBmain
+
+      providers:
+        # Descoberta automática de componentes no Azure DevOps
+        azureDevOps:
+          default:
+            organization: ${AZURE_DEVOPS_ORG}
+            project: ${AZURE_DEVOPS_PROJECT}
+            repository: '*'
+            path: /catalog-info.yaml
+            schedule:
+              frequency: { minutes: 30 }
+              timeout: { minutes: 3 }
+
+    # ── Scaffolder ─────────────────────────────────────────
+    scaffolder:
+      defaultAuthor:
+        name: RHDH Demo Bot
+        email: rhdh-bot@demo.com
+      defaultCommitMessage: "feat: scaffold inicial via RHDH"

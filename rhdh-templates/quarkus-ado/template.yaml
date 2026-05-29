@@ -1,0 +1,91 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: quarkus-azure-devops
+  title: "Quarkus App + Azure DevOps"
+  description: >
+    Cria uma aplicação Quarkus com repositório e pipeline CI
+    no Azure DevOps. Build e testes automáticos a cada push.
+  tags:
+    - quarkus
+    - java
+    - azure-devops
+    - golden-path
+spec:
+  owner: user:guest
+  type: service
+
+  parameters:
+
+    - title: "Informações da aplicação"
+      required:
+        - appName
+        - description
+      properties:
+        appName:
+          title: Nome da aplicação
+          type: string
+          description: "Somente letras minúsculas, números e hífens"
+          pattern: '^[a-z][a-z0-9-]{2,30}$'
+          ui:autofocus: true
+        description:
+          title: Descrição
+          type: string
+          description: "Breve descrição do que esta aplicação faz"
+        groupId:
+          title: Maven Group ID
+          type: string
+          default: "com.empresa"
+          description: "Ex: com.minhaempresa"
+
+    - title: "Azure DevOps"
+      required:
+        - adoOrg
+        - adoProject
+      properties:
+        adoOrg:
+          title: Organização
+          type: string
+          description: "Nome da organização no Azure DevOps"
+        adoProject:
+          title: Projeto
+          type: string
+          description: "Projeto Azure DevOps onde o repo será criado"
+
+  steps:
+
+    - id: fetch
+      name: "Buscar template"
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          appName: ${{ parameters.appName }}
+          description: ${{ parameters.description }}
+          groupId: ${{ parameters.groupId | default("com.empresa") }}
+          adoOrg: ${{ parameters.adoOrg }}
+          adoProject: ${{ parameters.adoProject }}
+
+    - id: publish
+      name: "Criar repositório no Azure DevOps"
+      action: publish:azure
+      input:
+        repoUrl: "dev.azure.com?organization=${{ parameters.adoOrg }}&project=${{ parameters.adoProject }}&repo=${{ parameters.appName }}"
+        description: ${{ parameters.description }}
+        defaultBranch: main
+
+    - id: register
+      name: "Registrar no catálogo"
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps['publish'].output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+
+  output:
+    links:
+      - title: "Repositório Azure DevOps"
+        url: ${{ steps['publish'].output.remoteUrl }}
+        icon: github
+      - title: "Ver no catálogo"
+        icon: catalog
+        entityRef: ${{ steps['register'].output.entityRef }}

@@ -1,0 +1,6 @@
+# NUNCA commite o secret com valores reais
+openshift/01-secret.yaml
+
+# Arquivos de ambiente local
+*.env
+.env*

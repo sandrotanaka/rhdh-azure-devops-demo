@@ -1,0 +1,41 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  JAVA_VERSION: '21'
+
+stages:
+
+  - stage: CI
+    displayName: "Build & Test"
+    jobs:
+      - job: Build
+        displayName: "Maven Build"
+        steps:
+
+          - task: Cache@2
+            displayName: "Cache Maven"
+            inputs:
+              key: 'maven | "$(Agent.OS)" | pom.xml'
+              path: $(HOME)/.m2/repository
+
+          - task: Maven@4
+            displayName: "Compilar e testar"
+            inputs:
+              mavenPomFile: pom.xml
+              goals: 'verify'
+              publishJUnitResults: true
+              testResultsFiles: '**/surefire-reports/TEST-*.xml'
+              javaHomeOption: JDKVersion
+              jdkVersionOption: $(JAVA_VERSION)
+
+          - task: PublishBuildArtifacts@1
+            displayName: "Publicar JAR"
+            inputs:
+              pathToPublish: target/quarkus-app
+              artifactName: quarkus-app

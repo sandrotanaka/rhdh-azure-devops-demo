@@ -1,0 +1,10 @@
+# ─────────────────────────────────────────────────────────────
+# 00-namespace.yaml
+# Namespace dedicado para a demo. Aplique primeiro.
+# ─────────────────────────────────────────────────────────────
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rhdh-demo
+  labels:
+    app.kubernetes.io/part-of: rhdh-demo

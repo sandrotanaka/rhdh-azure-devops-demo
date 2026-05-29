@@ -1,0 +1,41 @@
+# ─────────────────────────────────────────────────────────────
+# 04-backstage-cr.yaml
+#
+# Custom Resource do RHDH Operator.
+# Liga o Secret e os ConfigMaps ao pod do RHDH.
+#
+# Pré-requisito: RHDH Operator instalado no OpenShift.
+# Instalar via: OperatorHub → "Red Hat Developer Hub"
+#
+# Aplicar: oc apply -f openshift/04-backstage-cr.yaml -n rhdh-demo
+# ─────────────────────────────────────────────────────────────
+apiVersion: rhdh.redhat.com/v1alpha3
+kind: Backstage
+metadata:
+  name: rhdh-demo
+  namespace: rhdh-demo
+spec:
+  application:
+    # ── ConfigMap com app-config.yaml ───────────────────────
+    appConfig:
+      configMaps:
+        - name: rhdh-app-config
+
+    # ── ConfigMap com dynamic-plugins.yaml ─────────────────
+    dynamicPluginsConfigMapName: rhdh-dynamic-plugins
+
+    # ── Secret com variáveis sensíveis ─────────────────────
+    # O Operator injeta cada chave do Secret como variável
+    # de ambiente no pod do RHDH. O app-config.yaml referencia
+    # essas variáveis com a sintaxe ${NOME_DA_VARIAVEL}.
+    extraEnvs:
+      secrets:
+        - name: rhdh-demo-secrets
+
+    # ── Route (URL pública do RHDH) ─────────────────────────
+    route:
+      enabled: true
+      tls:
+        enabled: true
+        termination: edge
+        insecureEdgeTerminationPolicy: Redirect

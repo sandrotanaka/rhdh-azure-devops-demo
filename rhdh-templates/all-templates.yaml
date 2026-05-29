@@ -1,0 +1,8 @@
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: rhdh-demo-templates
+  description: Golden Path Templates - Demo v1
+spec:
+  targets:
+    - ./quarkus-ado/template.yaml

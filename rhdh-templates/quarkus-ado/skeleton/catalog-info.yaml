@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.appName }}
+  description: ${{ values.description }}
+  annotations:
+    # Azure DevOps — exibe pipelines no RHDH
+    dev.azure.com/project-repo: ${{ values.adoProject }}/${{ values.appName }}
+    dev.azure.com/build-definition: ${{ values.appName }}-ci
+  tags:
+    - quarkus
+    - java
+spec:
+  type: service
+  lifecycle: development
+  owner: user:guest

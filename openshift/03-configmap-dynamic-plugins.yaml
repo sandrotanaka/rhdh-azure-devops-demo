@@ -1,0 +1,36 @@
+# ─────────────────────────────────────────────────────────────
+# 03-configmap-dynamic-plugins.yaml
+#
+# Habilita os plugins do Azure DevOps no RHDH 1.9.4
+# (Backstage 1.45.3). Plugins community agora são referenciados
+# via OCI no ghcr.io — não mais como paths locais.
+#
+# Aplicar: oc apply -f openshift/03-configmap-dynamic-plugins.yaml -n rhdh-demo
+# ─────────────────────────────────────────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rhdh-dynamic-plugins
+  namespace: rhdh-demo
+  labels:
+    app.kubernetes.io/part-of: rhdh-demo
+data:
+  dynamic-plugins.yaml: |
+    includes:
+      - dynamic-plugins.default.yaml
+    plugins:
+
+      # ── Azure DevOps Frontend ──────────────────────────────
+      # Exibe status de pipelines na aba CI/CD do componente
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-azure-devops:bs_1.45.3__0.23.0
+        disabled: false
+
+      # ── Azure DevOps Backend ───────────────────────────────
+      # Fornece dados de pipelines e repos para o frontend
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-azure-devops-backend:bs_1.45.3__0.23.0
+        disabled: false
+
+      # ── Azure DevOps Annotator Processor ──────────────────
+      # Enriquece entidades do catálogo com metadados ADO
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-catalog-backend-module-azure-devops-annotator-processor:bs_1.45.3__0.14.0
+        disabled: false
